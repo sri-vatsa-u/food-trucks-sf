@@ -6,7 +6,7 @@ A JSON REST API, with a small map front-end, that answers one question: **what t
 
 - **Live app:** https://food-trucks-sf-w2ff.onrender.com
 - **API docs (Swagger):** https://food-trucks-sf-w2ff.onrender.com/docs
-- **Demo video:** _link to be added_
+- **Demo video:** [Google Drive](https://drive.google.com/drive/folders/1tFAh90aWlrW15M2XPRtFWhFq-jnJ00HM?usp=sharing)
 - **Data:** DataSF [Mobile Food Facility Permit](https://data.sf.gov/Economy-and-Community/Mobile-Food-Facility-Permit/rqzj-sfat) dataset, refreshed hourly
 
 > Hosted on Render's free tier, which sleeps when idle. The first request after a quiet period can take up to a minute while the service wakes up and loads the data.
