@@ -54,5 +54,7 @@ def configure_logging(level: str = "INFO") -> None:
         uvicorn_logger.handlers = []
         uvicorn_logger.propagate = True
 
-    # httpx logs every request at INFO; the DataSF client already logs each attempt.
+    # Both log every request at INFO, duplicating our own lines: the DataSF client logs
+    # each upstream attempt and the request middleware logs each incoming request.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("uvicorn.access").setLevel(logging.WARNING)

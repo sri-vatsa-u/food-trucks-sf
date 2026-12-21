@@ -9,6 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __doc__ as app_description
 from app.api import health
+from app.api.errors import register_error_handlers
+from app.api.middleware import RequestContextMiddleware
 from app.application.event_handlers import ReadinessTracker
 from app.config import Settings, get_settings
 from app.logging_config import configure_logging
@@ -32,6 +34,9 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.settings = settings
     app.state.readiness = ReadinessTracker()
 
+    register_error_handlers(app)
+    # Added before CORS so CORS is outermost and its headers also reach error responses.
+    app.add_middleware(RequestContextMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,

@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
 
-from app.logging_config import request_id_var
+from app.api.errors import catalog_not_ready_response
 
 router = APIRouter(tags=["health"])
 
@@ -23,13 +23,4 @@ def ready(request: Request) -> JSONResponse:
     """Returns 200 only once the food truck catalog has been loaded at least once."""
     if request.app.state.readiness.is_ready:
         return JSONResponse({"status": "ready"})
-    return JSONResponse(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        content={
-            "error": {
-                "code": "CATALOG_NOT_READY",
-                "message": "The food truck catalog has not been loaded yet.",
-                "request_id": request_id_var.get(),
-            }
-        },
-    )
+    return catalog_not_ready_response()
