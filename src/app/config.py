@@ -32,7 +32,8 @@ class Settings(BaseSettings):
     datasf_base_url: str = "https://data.sf.gov/resource"
     datasf_dataset_id: str = "rqzj-sfat"
     datasf_app_token: SecretStr | None = None
-    http_timeout_s: float = Field(default=10.0, gt=0)
+    # A cold DataSF query was measured at 8-12 s before its first byte; warm ones take ~3 s.
+    http_timeout_s: float = Field(default=30.0, gt=0)
     http_max_retries: int = Field(default=3, ge=0, le=10)
     http_backoff_base_s: float = Field(default=0.5, ge=0)
 
