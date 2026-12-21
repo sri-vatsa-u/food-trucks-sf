@@ -36,6 +36,8 @@ Given a point on the map and a radius, the service tells you **which kinds of fo
 
 In the UI, the food-type list in the sidebar is the answer. Picking a type filters the markers on the map.
 
+![Map UI: food types near the Ferry Building with vendor and spot counts, and a truck popup](docs/screenshot.png)
+
 ## Quick start
 
 Prerequisites: **Python 3.12** and, for the front-end, **Node.js 22 LTS** (20.19+ also works). Docker is optional.
