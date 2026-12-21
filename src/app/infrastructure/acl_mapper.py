@@ -8,10 +8,10 @@ date formats are DataSF's own. Nothing outside this module ever sees a raw row.
 import logging
 from collections import Counter
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
+from app.application.ports import CatalogSnapshot
 from app.domain.errors import InvalidCoordinates
 from app.domain.model import FoodTruck, GeoPoint, PermitStatus
 from app.domain.services import FoodCategoryClassifier
@@ -30,27 +30,13 @@ class SkipReason:
     INVALID_COORDINATES = "invalid_coordinates"
 
 
-@dataclass(frozen=True)
-class MappingResult:
-    trucks: list[FoodTruck]
-    skip_reasons: Counter[str] = field(default_factory=Counter)
-
-    @property
-    def skipped(self) -> int:
-        return sum(self.skip_reasons.values())
-
-    @property
-    def total(self) -> int:
-        return len(self.trucks) + self.skipped
-
-
 class _SkipRow(Exception):
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.reason = reason
 
 
-def map_rows(rows: Iterable[Any], classifier: FoodCategoryClassifier) -> MappingResult:
+def map_rows(rows: Iterable[Any], classifier: FoodCategoryClassifier) -> CatalogSnapshot:
     """Map every row, skipping (and counting) rows that cannot be placed on a map."""
     trucks: list[FoodTruck] = []
     skip_reasons: Counter[str] = Counter()
@@ -69,7 +55,7 @@ def map_rows(rows: Iterable[Any], classifier: FoodCategoryClassifier) -> Mapping
         seen_ids.add(truck.id)
         trucks.append(truck)
 
-    return MappingResult(trucks=trucks, skip_reasons=skip_reasons)
+    return CatalogSnapshot(trucks=trucks, skip_reasons=skip_reasons)
 
 
 def map_row(raw: Any, classifier: FoodCategoryClassifier) -> FoodTruck:

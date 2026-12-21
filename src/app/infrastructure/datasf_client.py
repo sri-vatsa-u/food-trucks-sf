@@ -22,6 +22,7 @@ from typing import Any
 
 import httpx
 
+from app.application.ports import SourceUnavailable
 from app.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -33,7 +34,7 @@ MAX_RETRY_AFTER_S = 30.0
 Sleep = Callable[[float], Awaitable[None]]
 
 
-class UpstreamError(Exception):
+class UpstreamError(SourceUnavailable):
     """DataSF answered, but with something we cannot use (bad status or payload)."""
 
 
