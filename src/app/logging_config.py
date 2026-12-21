@@ -53,3 +53,6 @@ def configure_logging(level: str = "INFO") -> None:
         uvicorn_logger = logging.getLogger(name)
         uvicorn_logger.handlers = []
         uvicorn_logger.propagate = True
+
+    # httpx logs every request at INFO; the DataSF client already logs each attempt.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
