@@ -50,6 +50,24 @@ class SearchArea:
         return self.center.distance_to(point) <= self.radius_m
 
 
+@dataclass(frozen=True, slots=True)
+class BoundingBox:
+    """A latitude/longitude rectangle, used to describe the area the dataset covers."""
+
+    min_lat: float
+    max_lat: float
+    min_lng: float
+    max_lng: float
+
+    def contains(self, point: GeoPoint) -> bool:
+        return (
+            self.min_lat <= point.lat <= self.max_lat and self.min_lng <= point.lng <= self.max_lng
+        )
+
+
+SAN_FRANCISCO = BoundingBox(min_lat=37.60, max_lat=37.90, min_lng=-123.20, max_lng=-122.30)
+
+
 class PermitStatus(StrEnum):
     """Lifecycle state of a mobile food facility permit, as published by DataSF."""
 
