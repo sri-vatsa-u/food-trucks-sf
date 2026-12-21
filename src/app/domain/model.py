@@ -1,7 +1,9 @@
 """Domain model: value objects and entities in the language of the problem."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date
+from enum import StrEnum
 
 from app.domain.errors import InvalidCoordinates, InvalidRadius
 
@@ -46,3 +48,60 @@ class SearchArea:
 
     def contains(self, point: GeoPoint) -> bool:
         return self.center.distance_to(point) <= self.radius_m
+
+
+class PermitStatus(StrEnum):
+    """Lifecycle state of a mobile food facility permit, as published by DataSF."""
+
+    APPROVED = "APPROVED"
+    ISSUED = "ISSUED"
+    REQUESTED = "REQUESTED"
+    EXPIRED = "EXPIRED"
+    SUSPEND = "SUSPEND"
+    UNKNOWN = "UNKNOWN"
+
+    @property
+    def is_operational(self) -> bool:
+        """Whether a truck with this status may plausibly be found trading today.
+
+        REQUESTED is included on purpose: only a handful of permits are APPROVED at any
+        time, and most active vendors are mid-renewal.
+        """
+        return self in _OPERATIONAL_STATUSES
+
+
+_OPERATIONAL_STATUSES = frozenset(
+    {PermitStatus.APPROVED, PermitStatus.ISSUED, PermitStatus.REQUESTED}
+)
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class FoodTruck:
+    """One permitted vending location (a truck or push cart at one spot).
+
+    Identity is `id` (DataSF `objectid`), not `permit`: a single permit can cover many
+    street locations, so the same permit appears on several FoodTruck entities.
+    """
+
+    id: str
+    permit: str
+    applicant: str
+    facility_type: str
+    status: PermitStatus
+    location: GeoPoint
+    food_items: str = ""
+    address: str = ""
+    location_description: str = ""
+    expiration_date: date | None = None
+    schedule_url: str | None = None
+    categories: frozenset[str] = field(default_factory=frozenset)
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, FoodTruck) and other.id == self.id
+
+    def __hash__(self) -> int:
+        return hash(self.id)
+
+    @property
+    def is_operational(self) -> bool:
+        return self.status.is_operational
