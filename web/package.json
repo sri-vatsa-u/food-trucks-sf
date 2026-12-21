@@ -1,0 +1,23 @@
+{
+  "name": "food-trucks-sf-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Map front-end for the Food Trucks SF API",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}
