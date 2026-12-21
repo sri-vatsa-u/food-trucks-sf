@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __doc__ as app_description
 from app.api import health
-from app.application.readiness import ReadinessTracker
+from app.application.event_handlers import ReadinessTracker
 from app.config import Settings, get_settings
 from app.logging_config import configure_logging
 
