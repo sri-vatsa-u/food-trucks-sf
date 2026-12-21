@@ -7,10 +7,12 @@ depends on the ports in `app.application.ports`, so tests can inject a fake sour
 import logging
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app import __doc__ as app_description
 from app.api import health, routers
@@ -82,7 +84,16 @@ def create_app(settings: Settings, source: FoodTruckSource | None = None) -> Fas
     )
     app.include_router(health.router)
     app.include_router(routers.router)
+    _mount_front_end(app, settings.web_dist_dir)
     return app
+
+
+def _mount_front_end(app: FastAPI, dist_dir: Path) -> None:
+    # Mounted last so every API, probe and docs route takes precedence over static files.
+    if not (dist_dir / "index.html").is_file():
+        logger.info("front-end not built; serving API only", extra={"web_dist_dir": str(dist_dir)})
+        return
+    app.mount("/", StaticFiles(directory=dist_dir, html=True), name="web")
 
 
 def _wire(

@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     refresh_interval_s: int = Field(default=3600, ge=60)
     category_config_path: Path = Path("config/food_categories.json")
 
+    # Built front-end (`npm run build` in web/). Served at `/` when present.
+    web_dist_dir: Path = Path("web/dist")
+
     # Query limits
     default_radius_m: int = Field(default=800, gt=0)
     min_radius_m: int = Field(default=50, gt=0)

@@ -40,8 +40,10 @@ def raiser(error: Exception):
 
 
 @pytest.fixture
-def app():
-    app = create_app(Settings(_env_file=None, app_env="test"), source=HangingSource())
+def app(tmp_path):
+    # No front-end build: a static mount at "/" would shadow the test routes added below.
+    settings = Settings(_env_file=None, app_env="test", web_dist_dir=tmp_path / "no-build")
+    app = create_app(settings, source=HangingSource())
 
     for name, error, _, _ in DOMAIN_ERROR_CASES:
         app.add_api_route(f"/test/raise/{name}", raiser(error))
