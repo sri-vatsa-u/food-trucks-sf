@@ -27,3 +27,6 @@ web/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Editor workspaces
+*.code-workspace
