@@ -11,7 +11,7 @@ A JSON REST API, with a small map front-end, that answers one question: **what t
 
 > Hosted on Render's free tier, which sleeps when idle. The first request after a quiet period can take up to a minute while the service wakes up and loads the data.
 
-Built for the KJBN Labs coding challenge, **back-end track**, Food Trucks problem.
+Built as a **back-end track** solution to the Food Trucks coding challenge.
 
 ## Contents
 
