@@ -28,7 +28,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://localhost:8000"
 
     # Upstream data source (DataSF Socrata API)
-    datasf_base_url: str = "https://data.sfgov.org/resource"
+    # data.sfgov.org now 301-redirects here; calling the canonical host avoids the extra hop.
+    datasf_base_url: str = "https://data.sf.gov/resource"
     datasf_dataset_id: str = "rqzj-sfat"
     datasf_app_token: SecretStr | None = None
     http_timeout_s: float = Field(default=10.0, gt=0)

@@ -16,7 +16,7 @@ def test_defaults_are_sensible():
     assert settings.default_radius_m == 800
     assert settings.max_radius_m == 5000
     assert settings.datasf_app_token is None
-    assert settings.datasf_dataset_url == "https://data.sfgov.org/resource/rqzj-sfat.json"
+    assert settings.datasf_dataset_url == "https://data.sf.gov/resource/rqzj-sfat.json"
 
 
 def test_environment_variables_override_defaults(monkeypatch):
