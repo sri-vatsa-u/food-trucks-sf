@@ -71,6 +71,123 @@ body {
   font-size: 0.9rem;
 }
 
+.status[data-kind="loading"] {
+  font-style: italic;
+}
+
+.status[data-kind="error"] {
+  color: var(--error);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.controls output {
+  float: right;
+  font-weight: 600;
+}
+
+.controls input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.checkbox {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.sidebar h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.hint,
+.legend {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.chip {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.chip small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.legend {
+  margin-top: 1rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+  border-radius: 50%;
+}
+
+.dot.operational {
+  margin-left: 0;
+  background: var(--operational);
+}
+
+.dot.inactive {
+  background: var(--inactive);
+}
+
+.popup {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.6rem;
+  margin: 0.4rem 0 0;
+}
+
+.popup dt {
+  color: var(--muted);
+}
+
+.popup dd {
+  margin: 0;
+}
+
 .footer {
   display: flex;
   gap: 1rem;

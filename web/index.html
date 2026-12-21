@@ -13,7 +13,24 @@
     </header>
     <main class="layout">
       <aside class="sidebar" aria-label="Search controls and results">
+        <div class="controls">
+          <label for="radius">
+            Search radius <output id="radius-label" for="radius">800 m</output>
+          </label>
+          <input id="radius" type="range" min="100" max="5000" step="50" value="800" />
+          <label class="checkbox">
+            <input id="include-inactive" type="checkbox" />
+            Show inactive permits (expired or suspended)
+          </label>
+        </div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
+        <h2>Food types nearby</h2>
+        <p class="hint">Vendors are distinct permit holders; spots are their vending locations. Pick a type to filter the map.</p>
+        <div id="chips" class="chips"></div>
+        <p class="legend">
+          <span class="dot operational"></span> Operational permit
+          <span class="dot inactive"></span> Expired or suspended
+        </p>
       </aside>
       <div id="map" class="map" aria-label="Map of San Francisco"></div>
     </main>
