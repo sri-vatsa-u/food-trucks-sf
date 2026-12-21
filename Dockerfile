@@ -1,3 +1,16 @@
+# Stage 1: build the front-end. Only the static output is carried into the final image.
+FROM node:22-alpine AS web
+
+WORKDIR /web
+
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+
+COPY web/ ./
+RUN npm run build
+
+
+# Stage 2: the Python API, which also serves the built front-end at /.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -12,6 +25,7 @@ COPY src/ ./src/
 RUN pip install .
 
 COPY config/ ./config/
+COPY --from=web /web/dist ./web/dist
 
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
