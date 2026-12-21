@@ -15,6 +15,7 @@ from app.domain.errors import (
     UnknownCategory,
 )
 from app.main import create_app
+from fakes import HangingSource
 
 DOMAIN_ERROR_CASES = [
     (
@@ -40,7 +41,7 @@ def raiser(error: Exception):
 
 @pytest.fixture
 def app():
-    app = create_app(Settings(_env_file=None, app_env="test"))
+    app = create_app(Settings(_env_file=None, app_env="test"), source=HangingSource())
 
     for name, error, _, _ in DOMAIN_ERROR_CASES:
         app.add_api_route(f"/test/raise/{name}", raiser(error))

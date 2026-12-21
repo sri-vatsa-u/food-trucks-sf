@@ -1,5 +1,6 @@
 """Hand-written test doubles for the application ports. Shared by several test modules."""
 
+import asyncio
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
@@ -40,6 +41,14 @@ class FakeSource:
         return result
 
 
+class HangingSource:
+    """A source whose fetch never completes, to observe the app before its first load."""
+
+    async def fetch_snapshot(self) -> CatalogSnapshot:
+        await asyncio.Event().wait()
+        raise AssertionError("unreachable")
+
+
 class FakeRepository:
     def __init__(self, trucks: Sequence[FoodTruck] | None = None) -> None:
         self._trucks: list[FoodTruck] | None = list(trucks) if trucks is not None else None
@@ -74,6 +83,7 @@ __all__ = [
     "FIXED_NOW",
     "FakeRepository",
     "FakeSource",
+    "HangingSource",
     "RecordingPublisher",
     "SourceUnavailable",
     "make_truck",
