@@ -1,0 +1,56 @@
+{
+  "Mexican & Latin": [
+    "taco", "burrito", "quesadilla", "torta", "nacho", "tamale", "gordita", "sope", "tostada",
+    "flauta", "pozole", "menudo", "pupusa", "empanada", "chile relleno", "asada", "mexican",
+    "latin", "guatemalan", "salvadoran", "peruvian", "south american", "lomo saltado",
+    "mangonada", "chamoyada", "yucatan"
+  ],
+  "Asian": [
+    "chinese", "korean", "thai", "vietnamese", "japanese", "filipino", "noodle", "fried rice",
+    "rice bowl", "sushi", "poke", "ramen", "dumpling", "bao", "teriyaki", "lumpia",
+    "spring roll", "wok", "banh mi", "pho"
+  ],
+  "Indian & South Asian": [
+    "indian", "tikka", "masala", "biryani", "curry", "samosa", "naan", "lassi", "chai"
+  ],
+  "Middle Eastern & Mediterranean": [
+    "gyro", "kebab", "kebob", "shish-ka-bob", "shawarma", "falafel", "halal", "hummus",
+    "mediterranean", "over rice", "pita"
+  ],
+  "Burgers & Hot Dogs": [
+    "burger", "hamburger", "cheeseburger", "slider", "hot dog", "sausage", "corn dog", "bratwurst"
+  ],
+  "Sandwiches & Deli": [
+    "sandwich", "deli", "sub", "melt", "cheesesteak", "grilled cheese", "panini"
+  ],
+  "American Comfort Food": [
+    "american food", "american classic", "fried chicken", "chicken wing", "wings", "mac and cheese", "mac & cheese",
+    "meatloaf", "mashed potatoes", "fries", "chili", "soul food", "cobbler"
+  ],
+  "BBQ & Grill": [
+    "bbq", "barbecue", "ribs", "brisket", "steak", "grilled meat", "skewer"
+  ],
+  "Pizza": [
+    "pizza", "calzone"
+  ],
+  "Seafood": [
+    "seafood", "fish", "shrimp", "crab", "lobster", "calamari", "tilapia", "ceviche", "ceiche",
+    "jalea", "oyster"
+  ],
+  "Healthy & Salads": [
+    "salad", "vegan", "vegetarian", "acai", "fruit bowl", "fresh fruit", "fruit medley", "greens"
+  ],
+  "Coffee, Tea & Drinks": [
+    "coffee", "espresso", "cappuccino", "cappucino", "latte", "tea", "juice", "smoothie",
+    "smoothies", "lemonade", "boba", "agua fresca"
+  ],
+  "Desserts & Sweets": [
+    "ice cream", "icecream", "soft serve", "dessert", "cake", "cupcake", "cookie", "donut",
+    "churro", "pastry", "pastries", "waffle", "crepe", "candy", "candies", "flan", "pudding",
+    "snow cone", "chocolate", "muffin"
+  ],
+  "Snacks & Cold Truck": [
+    "cold truck", "snack", "chips", "pre-packaged", "popcorn", "pretzel", "sunflower seeds",
+    "peanuts", "nuts", "chestnuts", "crackerjacks"
+  ]
+}

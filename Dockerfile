@@ -11,6 +11,8 @@ COPY pyproject.toml README.md ./
 COPY src/ ./src/
 RUN pip install .
 
+COPY config/ ./config/
+
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
 
