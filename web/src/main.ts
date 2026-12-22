@@ -25,9 +25,12 @@ const radiusLabel = $<HTMLOutputElement>("#radius-label");
 const inactiveInput = $<HTMLInputElement>("#include-inactive");
 const chipsEl = $<HTMLDivElement>("#chips");
 const freshnessEl = $<HTMLSpanElement>("#freshness");
+const resultsEl = $<HTMLElement>("#results");
+const summaryEl = $<HTMLDivElement>("#summary");
 
 const state = {
   point: FERRY_BUILDING,
+  place: "the Ferry Building",
   radiusM: 800,
   includeInactive: false,
   category: null as string | null,
@@ -69,14 +72,18 @@ function popupHtml(truck: NearbyFoodTruck): string {
   const rows: [string, string][] = [
     ["Permit", truck.permit],
     ["Type", truck.facility_type],
-    ["Status", truck.status],
-    ["Food", truck.food_items || "Not listed"],
     ["Address", truck.address || truck.location_description],
     ["Expires", truck.expiration_date ?? "Unknown"],
     ["Distance", `${Math.round(truck.distance_m)} m`],
   ];
   const details = rows.map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join("");
-  return `<strong>${escapeHtml(truck.applicant)}</strong><dl class="popup">${details}</dl>`;
+  const badge = truck.is_operational ? "operational" : "inactive";
+  return (
+    `<div class="popup-head"><strong>${escapeHtml(truck.applicant)}</strong>` +
+    `<span class="badge ${badge}">${escapeHtml(truck.status)}</span></div>` +
+    `<p class="popup-food">${escapeHtml(truck.food_items || "Food not listed")}</p>` +
+    `<dl class="popup">${details}</dl>`
+  );
 }
 
 function renderTrucks(result: NearbyTrucksResponse): void {
@@ -84,23 +91,25 @@ function renderTrucks(result: NearbyTrucksResponse): void {
   for (const truck of result.trucks) {
     const color = truck.is_operational ? COLORS.operational : COLORS.inactive;
     L.circleMarker([truck.location.lat, truck.location.lng], {
-      radius: 6,
+      radius: state.category ? 7 : 6,
       color: "#ffffff",
       weight: 1.5,
       fillColor: color,
       fillOpacity: 0.9,
     })
+      .bindTooltip(escapeHtml(truck.applicant), { direction: "top", offset: [0, -6] })
       .bindPopup(popupHtml(truck))
       .addTo(truckLayer);
   }
 }
 
-function chip(label: string, detail: string, category: string | null): HTMLButtonElement {
+function chip(label: string, detail: string, category: string | null, share: number | null): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "chip";
   button.setAttribute("aria-pressed", String(state.category === category));
-  button.innerHTML = `<span>${escapeHtml(label)}</span><small>${escapeHtml(detail)}</small>`;
+  const bar = share === null ? "" : `<span class="chip-bar" style="--share: ${share.toFixed(3)}"></span>`;
+  button.innerHTML = `<span>${escapeHtml(label)}</span><small>${escapeHtml(detail)}</small>${bar}`;
   button.addEventListener("click", () => {
     state.category = state.category === category ? null : category;
     void refresh();
@@ -118,22 +127,40 @@ function renderChips(result: FoodTypesResponse): void {
     types.push({ category: state.category, vendor_count: 0, location_count: 0 });
   }
   const all = `${plural(result.total_vendors, "vendor")}, ${plural(result.total_locations, "spot")}`;
+  const top = Math.max(1, ...types.map((t) => t.vendor_count));
   chipsEl.replaceChildren(
-    chip("All food types", all, null),
+    chip("All food types", all, null, null),
     ...types.map((t) =>
-      chip(t.category, `${plural(t.vendor_count, "vendor")}, ${plural(t.location_count, "spot")}`, t.category),
+      chip(
+        t.category,
+        `${plural(t.vendor_count, "vendor")}, ${plural(t.location_count, "spot")}`,
+        t.category,
+        t.vendor_count / top,
+      ),
     ),
   );
 }
 
+function formatRadius(radiusM: number): string {
+  return radiusM >= 1000 ? `${(radiusM / 1000).toFixed(1)} km` : `${Math.round(radiusM)} m`;
+}
+
+function renderSummary(result: FoodTypesResponse): void {
+  summaryEl.hidden = !result.search.within_coverage;
+  $("#sum-vendors").textContent = String(result.total_vendors);
+  $("#sum-vendors-label").textContent = result.total_vendors === 1 ? "vendor" : "vendors";
+  $("#sum-spots").textContent = String(result.total_locations);
+  $("#sum-spots-label").textContent = result.total_locations === 1 ? "spot" : "spots";
+  $("#sum-where").textContent = `within ${formatRadius(state.radiusM)} of ${state.place}`;
+}
+
 function summarize(types: FoodTypesResponse, trucks: NearbyTrucksResponse): string {
   if (!types.search.within_coverage) return types.search.coverage_message ?? "Outside San Francisco.";
-  const radius = `${Math.round(state.radiusM)} m`;
-  if (types.total_locations === 0) return `No trucks within ${radius}. Try a larger radius.`;
+  if (types.total_locations === 0) return "No trucks here. Try a larger radius.";
   const shown =
     trucks.returned < trucks.total_matches ? ` Showing the nearest ${trucks.returned} of ${trucks.total_matches}.` : "";
-  const filter = state.category ? ` ${plural(trucks.total_matches, "spot")} serve ${state.category}.` : "";
-  return `${plural(types.food_types.length, "food type")} from ${plural(types.total_vendors, "vendor")} within ${radius}.${filter}${shown}`;
+  if (state.category) return `${plural(trucks.total_matches, "spot")} serve ${state.category}.${shown}`;
+  return `${plural(types.food_types.length, "food type")} nearby.${shown}`;
 }
 
 let controller: AbortController | null = null;
@@ -153,17 +180,22 @@ async function refresh(): Promise<void> {
     includeInactive: state.includeInactive,
   };
   setStatus("Loading...", "loading");
+  resultsEl.dataset.loading = "true";
   try {
     const [types, trucks] = await Promise.all([
       getFoodTypesNearby(params, signal),
       getFoodTrucksNearby(params, state.category, state.limit, signal),
     ]);
+    renderSummary(types);
     renderChips(types);
     renderTrucks(trucks);
     setStatus(summarize(types, trucks));
+    delete resultsEl.dataset.loading;
     if (!metaLoaded) void loadMeta();
   } catch (error) {
     if (signal.aborted) return;
+    delete resultsEl.dataset.loading;
+    summaryEl.hidden = true;
     if (error instanceof ApiError && error.code === "CATALOG_NOT_READY") {
       setStatus("Loading data from DataSF. This takes a few seconds after the server wakes up...", "loading");
       retryTimer = window.setTimeout(() => void refresh(), (error.retryAfterS ?? 5) * 1000);
@@ -182,12 +214,13 @@ function scheduleRefresh(): void {
 function setRadius(radiusM: number): void {
   state.radiusM = radiusM;
   radiusInput.value = String(radiusM);
-  radiusLabel.value = radiusM >= 1000 ? `${(radiusM / 1000).toFixed(1)} km` : `${radiusM} m`;
+  radiusLabel.value = formatRadius(radiusM);
   searchArea.setRadius(radiusM);
 }
 
-function moveSearchPoint(point: L.LatLng, note = "", fit = false): void {
+function moveSearchPoint(point: L.LatLng, place: string, note = "", fit = false): void {
   state.point = point;
+  state.place = place;
   searchArea.setLatLng(point);
   searchPin.setLatLng(point);
   if (fit) map.fitBounds(searchArea.getBounds(), { maxZoom: 16 });
@@ -214,20 +247,37 @@ async function loadMeta(): Promise<void> {
   }
 }
 
+function goToFerryBuilding(): void {
+  moveSearchPoint(FERRY_BUILDING, "the Ferry Building", "Showing the Ferry Building. Click the map to search elsewhere.", true);
+}
+
+// `quiet` is for the automatic attempt on page load: no messages if the user is outside
+// San Francisco or declines, because the Ferry Building search is already showing.
+function useMyLocation(quiet: boolean): void {
+  if (!("geolocation" in navigator)) {
+    if (!quiet) setStatus("This browser can't share its location.", "error");
+    return;
+  }
+  if (!quiet) setStatus("Finding your location...", "loading");
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      const here = L.latLng(coords.latitude, coords.longitude);
+      if (SF_BOUNDS.contains(here)) moveSearchPoint(here, "your location", "Using your location.", true);
+      else if (!quiet) setStatus("Your location is outside San Francisco, so the search stays where it is.");
+    },
+    () => {
+      if (!quiet) setStatus("Your location is unavailable or was blocked.", "error");
+    },
+    { timeout: 8000, maximumAge: 300_000 },
+  );
+}
+
 // Search the Ferry Building straight away, then move if the browser shares a location
 // inside San Francisco. The geolocation timeout only starts once permission is granted,
 // so waiting for it would leave the page empty while the prompt is open.
 function locateUser(): void {
-  moveSearchPoint(FERRY_BUILDING, "Showing the Ferry Building. Click the map to search elsewhere.", true);
-  if (!("geolocation" in navigator)) return;
-  navigator.geolocation.getCurrentPosition(
-    ({ coords }) => {
-      const here = L.latLng(coords.latitude, coords.longitude);
-      if (SF_BOUNDS.contains(here)) moveSearchPoint(here, "Using your location.", true);
-    },
-    () => undefined,
-    { timeout: 8000, maximumAge: 300_000 },
-  );
+  goToFerryBuilding();
+  useMyLocation(true);
 }
 
 radiusInput.addEventListener("input", () => {
@@ -239,7 +289,9 @@ inactiveInput.addEventListener("change", () => {
   state.includeInactive = inactiveInput.checked;
   void refresh();
 });
-map.on("click", (event: L.LeafletMouseEvent) => moveSearchPoint(event.latlng));
+map.on("click", (event: L.LeafletMouseEvent) => moveSearchPoint(event.latlng, "the selected point"));
+$("#go-ferry").addEventListener("click", goToFerryBuilding);
+$("#go-me").addEventListener("click", () => useMyLocation(false));
 
 setRadius(state.radiusM);
 void loadMeta().finally(locateUser);
